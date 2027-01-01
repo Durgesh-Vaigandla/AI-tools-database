@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { writeSnapshot } = require('./utils/write-snapshot');
 const { readCategoryTools } = require('./utils/category-tools');
 
 function aggregateTools() {
@@ -49,16 +50,12 @@ function aggregateTools() {
   allTools.sort((a, b) => a.name.localeCompare(b.name));
 
   // Create main data structure
-  const mainData = {
-    lastUpdated: new Date().toISOString(),
+  const mainData = writeSnapshot(mainToolsPath, {
     version: "1.0.0",
     totalTools: totalTools,
     categories: categories,
     tools: allTools
-  };
-
-  // Write to main tools.json
-  fs.writeFileSync(mainToolsPath, JSON.stringify(mainData, null, 2));
+  });
 
   console.log(`\n✅ Aggregation complete:`);
   console.log(`   Total tools: ${totalTools}`);

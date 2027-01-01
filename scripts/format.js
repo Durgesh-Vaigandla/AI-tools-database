@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { writeSnapshot } = require('./utils/write-snapshot');
 const {
   readCategoryData,
   readCategoryTools,
@@ -43,22 +44,9 @@ function formatJSONFiles() {
     }
   });
 
-  // Update main tools.json
-  const mainToolsPath = path.join(__dirname, '../data/tools.json');
-  if (fs.existsSync(mainToolsPath)) {
-    try {
-      const mainData = JSON.parse(fs.readFileSync(mainToolsPath, 'utf8'));
-
-      // Sort main tools array
-      mainData.tools.sort((a, b) => a.name.localeCompare(b.name));
-      mainData.lastUpdated = new Date().toISOString();
-
-      fs.writeFileSync(mainToolsPath, JSON.stringify(mainData, null, 2));
-      console.log(`✅ tools.json: ${mainData.tools.length} tools formatted`);
-    } catch (error) {
-      console.error(`❌ Error formatting tools.json:`, error.message);
-    }
-  }
+  // Build the current catalog before generateStats copies it to web/ and docs/.
+  const { aggregateTools } = require('./aggregate');
+  aggregateTools();
 
   console.log(`\n📊 Formatting Summary:`);
   console.log(`   Files formatted: ${totalFiles}`);
@@ -69,7 +57,6 @@ function formatJSONFiles() {
 function generateStats() {
   const toolsDir = path.join(__dirname, '../data/tools');
   const stats = {
-    lastUpdated: new Date().toISOString(),
     totalTools: 0,
     totalCategories: 0,
     categories: {},
@@ -114,12 +101,12 @@ function generateStats() {
   stats.totalCategories = Object.keys(stats.categories).length;
 
   const statsPath = path.join(__dirname, '../data/stats.json');
-  fs.writeFileSync(statsPath, JSON.stringify(stats, null, 2));
-  updateReadmeStats(stats);
-  updateWebStats(stats);
+  const snapshot = writeSnapshot(statsPath, stats);
+  updateReadmeStats(snapshot);
+  updateWebStats(snapshot);
 
-  console.log('📊 Stats generated:', stats);
-  return stats;
+  console.log('📊 Stats generated:', snapshot);
+  return snapshot;
 }
 
 // CLI usage
@@ -131,10 +118,6 @@ if (require.main === module) {
   } else {
     formatJSONFiles();
     generateStats();
-
-    // Also aggregate all tools into main file
-    const { aggregateTools } = require('./aggregate.js');
-    aggregateTools();
   }
 }
 
