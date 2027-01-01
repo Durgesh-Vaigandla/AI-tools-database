@@ -5806,6 +5806,28 @@
     "verificationStatus": "verified"
   },
   {
+    "id": "dsh-explore",
+    "name": "DSH Explore",
+    "description": "Explore playable AI projects, try a game mechanic or 3D interaction, then adapt a prompt with a test for a new prototype. An optional DeepSeek Harness plugin drafts prompts with attribution for supported projects.",
+    "category": "development",
+    "pricing": "Free",
+    "link": "https://dshapp.ai/",
+    "tags": [
+      "creative-coding",
+      "prototyping",
+      "deepseek-harness",
+      "prompt-templates"
+    ],
+    "featured": false,
+    "popular": false,
+    "new": true,
+    "rating": 0,
+    "submittedBy": "jasonjin-ai",
+    "submittedAt": "2027-01-01T14:11:50Z",
+    "lastUpdated": "2027-01-01T14:11:50Z",
+    "verificationStatus": "pending"
+  },
+  {
     "id": "ducky",
     "name": "Ducky",
     "description": "Fully managed AI search infrastructure with RAG support for developers.",
