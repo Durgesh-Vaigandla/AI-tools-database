@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { writeSnapshot } = require('./utils/write-snapshot');
 const { readCategoryTools } = require('./utils/category-tools');
 const { updateReadmeStats, updateWebStats } = require('./utils/readme-stats');
 const { aggregateTools } = require('./aggregate');
@@ -56,8 +57,7 @@ function generateStats() {
   });
 
   // Create stats object
-  const stats = {
-    lastUpdated: new Date().toISOString(),
+  const stats = writeSnapshot(statsFile, {
     totalTools,
     totalCategories: Object.keys(categories).length,
     categories,
@@ -65,10 +65,7 @@ function generateStats() {
     popular,
     new: newTools,
     pricing
-  };
-
-  // Write stats to file
-  fs.writeFileSync(statsFile, JSON.stringify(stats, null, 2));
+  });
   updateReadmeStats(stats);
   updateWebStats(stats);
   exportDatabase();

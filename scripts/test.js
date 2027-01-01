@@ -10,7 +10,8 @@ function runTests() {
     testSchemaExists,
     testCategoriesExist,
     testSampleData,
-    testDataIntegrity
+    testDataIntegrity,
+    testCatalogRefresh
   ];
 
   let passed = 0;
@@ -124,6 +125,42 @@ function testDataIntegrity() {
 
   return true;
 }
+
+function testCatalogRefresh() {
+  const assert = require('node:assert/strict');
+  const { execFileSync } = require('node:child_process');
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'catalog-'));
+  const read = file => fs.readFileSync(path.join(dir, file), 'utf8');
+  const run = script => execFileSync(process.execPath, [path.join(dir, 'scripts', script)]);
+  try {
+    fs.cpSync(__dirname, path.join(dir, 'scripts'), { recursive: true });
+    fs.mkdirSync(path.join(dir, 'data/tools'), { recursive: true });
+    fs.mkdirSync(path.join(dir, 'web'));
+    const source = path.join(dir, 'data/tools/demo.json');
+    const write = name => fs.writeFileSync(source, JSON.stringify([{ id: 'sample', name, pricing: 'Free' }]));
+    write('Before');
+    run('format.js');
+    write('After');
+    run('format.js');
+    const tools = read('data/tools.json');
+    const stats = read('data/stats.json');
+    assert.equal(JSON.parse(tools).tools[0].name, 'After');
+    for (const target of ['web', 'docs']) {
+      assert.equal(read(target + '/tools.json'), tools);
+      assert.equal(read(target + '/stats.json'), stats);
+    }
+
+    // Repeat the validation workflow without editing any source data.
+    run('format.js');
+    run('aggregate.js');
+    assert.equal(read('data/tools.json'), tools);
+    assert.equal(read('data/stats.json'), stats);
+    return true;
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 
 // Run tests if called directly
 if (require.main === module) {
